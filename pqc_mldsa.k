@@ -1,7 +1,7 @@
 namespace pqc_mldsa;
 
 import std;
-import .internal.core;
+import .internal.pqc_mldsa_core;
 
 struct MlDsaParams {
     level:     i64  = 0,
@@ -55,10 +55,10 @@ fn sign_verify(level: i64, seed: i64, msg_id: i64, tamper_mode: i64) -> DsaResul
     }
 
     // KeyGen: t = A*s1 + s2
-    let a_mat = core::sample_uniform(seed + 1, level * 3);
-    let s1 = core::sample_small(seed + 1, level * 5, prm.eta);
-    let s2 = core::sample_small(seed + 1, level * 7, prm.eta);
-    let t_pub = core::poly_add(core::poly_mul(a_mat, s1), s2);
+    let a_mat = pqc_mldsa_core::sample_uniform(seed + 1, level * 3);
+    let s1 = pqc_mldsa_core::sample_small(seed + 1, level * 5, prm.eta);
+    let s2 = pqc_mldsa_core::sample_small(seed + 1, level * 7, prm.eta);
+    let t_pub = pqc_mldsa_core::poly_add(pqc_mldsa_core::poly_mul(a_mat, s1), s2);
 
     // Rejection sampling loop for Fiat-Shamir with Aborts
     var z_sig:    i64[16] = [0; 16];
@@ -66,24 +66,24 @@ fn sign_verify(level: i64, seed: i64, msg_id: i64, tamper_mode: i64) -> DsaResul
     var hint_cnt: i64     = 0;
     var signed = false;
     for kappa in 0..32 {
-        let y = core::sample_small(seed * 17 + msg_id + kappa * 13, 211, prm.gamma1 / 4);
-        let w = core::poly_mul(a_mat, y);
+        let y = pqc_mldsa_core::sample_small(seed * 17 + msg_id + kappa * 13, 211, prm.gamma1 / 4);
+        let w = pqc_mldsa_core::poly_mul(a_mat, y);
         var w1: i64[16] = [0; 16];
-        for i in 0..16 { w1[i] = core::high_bits(w[i], prm.gamma2); }
-        let c_hat = core::challenge_hash(msg_id, w1);
-        let c_poly = core::sample_in_ball(c_hat, 6);
-        let cs1 = core::poly_mul(c_poly, s1);
-        let cs2 = core::poly_mul(c_poly, s2);
-        let z = core::poly_add(y, cs1);
-        let r_check = core::poly_sub(w, cs2);
+        for i in 0..16 { w1[i] = pqc_mldsa_core::high_bits(w[i], prm.gamma2); }
+        let c_hat = pqc_mldsa_core::challenge_hash(msg_id, w1);
+        let c_poly = pqc_mldsa_core::sample_in_ball(c_hat, 6);
+        let cs1 = pqc_mldsa_core::poly_mul(c_poly, s1);
+        let cs2 = pqc_mldsa_core::poly_mul(c_poly, s2);
+        let z = pqc_mldsa_core::poly_add(y, cs1);
+        let r_check = pqc_mldsa_core::poly_sub(w, cs2);
         var r0_max: i64 = 0;
         var h_cnt:  i64 = 0;
         for i in 0..16 {
-            let r0 = core::abs_i64(core::low_bits(r_check[i], prm.gamma2));
+            let r0 = pqc_mldsa_core::abs_i64(pqc_mldsa_core::low_bits(r_check[i], prm.gamma2));
             if r0 > r0_max { r0_max = r0; }
-            if core::high_bits(r_check[i], prm.gamma2) != w1[i] { h_cnt += 1; }
+            if pqc_mldsa_core::high_bits(r_check[i], prm.gamma2) != w1[i] { h_cnt += 1; }
         }
-        if core::inf_norm(z) < prm.gamma1 - prm.beta && r0_max < prm.gamma2 - prm.beta && h_cnt <= prm.omega {
+        if pqc_mldsa_core::inf_norm(z) < prm.gamma1 - prm.beta && r0_max < prm.gamma2 - prm.beta && h_cnt <= prm.omega {
             z_sig = z;
             c_sig = c_hat;
             hint_cnt = h_cnt;
@@ -100,13 +100,13 @@ fn sign_verify(level: i64, seed: i64, msg_id: i64, tamper_mode: i64) -> DsaResul
     if tamper_mode == 1 {
         verify_msg = msg_id + 1;
     } else if tamper_mode == 2 {
-        z_sig[0] = core::mod_q(prm.gamma1 - prm.beta + 5);
+        z_sig[0] = pqc_mldsa_core::mod_q(prm.gamma1 - prm.beta + 5);
     } else if tamper_mode == 3 {
         hint_cnt = prm.omega + 1;
     }
 
     // Verification: 1) norm check, 2) hint weight check, 3) Az - ct high bits challenge match
-    let norm_z = core::inf_norm(z_sig);
+    let norm_z = pqc_mldsa_core::inf_norm(z_sig);
     if norm_z >= prm.gamma1 - prm.beta {
         return DsaResult { ok: false, rc: 2, z_norm: norm_z, hint_weight: hint_cnt, challenge_match: false, pk_bytes: prm.pk_bytes, sig_bytes: prm.sig_bytes };
     }
@@ -114,11 +114,11 @@ fn sign_verify(level: i64, seed: i64, msg_id: i64, tamper_mode: i64) -> DsaResul
         return DsaResult { ok: false, rc: 3, z_norm: norm_z, hint_weight: hint_cnt, challenge_match: false, pk_bytes: prm.pk_bytes, sig_bytes: prm.sig_bytes };
     }
 
-    let c_ver = core::sample_in_ball(c_sig, 6);
-    let w_prime = core::poly_sub(core::poly_mul(a_mat, z_sig), core::poly_mul(c_ver, t_pub));
+    let c_ver = pqc_mldsa_core::sample_in_ball(c_sig, 6);
+    let w_prime = pqc_mldsa_core::poly_sub(pqc_mldsa_core::poly_mul(a_mat, z_sig), pqc_mldsa_core::poly_mul(c_ver, t_pub));
     var w1_prime: i64[16] = [0; 16];
-    for i in 0..16 { w1_prime[i] = core::high_bits(w_prime[i], prm.gamma2); }
-    let c_check = core::challenge_hash(verify_msg, w1_prime);
+    for i in 0..16 { w1_prime[i] = pqc_mldsa_core::high_bits(w_prime[i], prm.gamma2); }
+    let c_check = pqc_mldsa_core::challenge_hash(verify_msg, w1_prime);
     let matched = c_check == c_sig;
     if !matched {
         return DsaResult { ok: false, rc: 4, z_norm: norm_z, hint_weight: hint_cnt, challenge_match: false, pk_bytes: prm.pk_bytes, sig_bytes: prm.sig_bytes };

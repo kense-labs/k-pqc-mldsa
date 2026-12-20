@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_mldsa_core;
 
 import std;
 
