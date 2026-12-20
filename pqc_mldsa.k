@@ -91,9 +91,7 @@ fn sign_verify(level: i64, seed: i64, msg_id: i64, tamper_mode: i64) -> DsaResul
             break;
         }
     }
-    if !signed {
-        return DsaResult { ok: false, rc: 5, pk_bytes: prm.pk_bytes, sig_bytes: prm.sig_bytes, .. };
-    }
+    if !signed { return DsaResult { ok: false, rc: 5, pk_bytes: prm.pk_bytes, sig_bytes: prm.sig_bytes, .. }; }
 
     // Apply optional adversarial tampering before verification
     var verify_msg = msg_id;

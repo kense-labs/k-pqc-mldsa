@@ -27,5 +27,6 @@ fn main() {
     assert(!bad_lvl.ok && bad_lvl.rc == 1);
     let r44_b = pqc_mldsa::sign_verify(44, 5, 1001, 0);
     assert(r44_b.ok && r44_b.z_norm == r44.z_norm);
+    assert(pqc_mldsa::mldsa_diagnostic(5) == "signing rejection bound exhausted");
     print("E2E OK");
 }
