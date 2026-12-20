@@ -1,0 +1,8 @@
+{
+  "scope": "FIPS 204 ML-DSA-44/65/87 格基数字签名：Z_8380417[X]/(X^16+1) 拒绝采样签名、无穷范数界 ||z||_inf < gamma1-beta 与 Hint 权重 <= omega 校验。",
+  "domain": "安全级别 (33/44/65/87/99) x 密钥种子 (0..2) x 篡改模式 (0=正常/1=消息/2=范数越界/3=Hint越界) 共 60 组状态。",
+  "mutant": [
+    "    if norm_z >= prm.gamma1 - prm.beta {",
+    "    if norm_z > prm.gamma1 + prm.beta {"
+  ]
+}
