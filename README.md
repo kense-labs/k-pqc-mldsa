@@ -1,6 +1,6 @@
 # k-pqc-mldsa
 
-K2002 · 格基数字签名 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2002 · 格基数字签名 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 FIPS 204 ML-DSA-44/65/87 格基数字签名：Z_8380417[X]/(X^16+1) 拒绝采样签名、无穷范数界 ||z||_inf < gamma1-beta 与 Hint 权重 <= omega 校验。
 
@@ -11,7 +11,7 @@ FIPS 204 ML-DSA-44/65/87 格基数字签名：Z_8380417[X]/(X^16+1) 拒绝采样
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_mldsa;`：
 
 ```sh
-k add kense-labs/k-pqc-mldsa --version "^0.1.0"
+k add kense-labs/k-pqc-mldsa --version "^0.1.1"
 k lock
 k audit
 ```
